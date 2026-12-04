@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [v1.19.2] - 2026-12-04
 
 -   Fix: truncate the zaak omschrijving to 80 characters
 
