@@ -12,6 +12,7 @@ beforeEach(
 
 		WP_Mock::userFunction( 'rgpost', array( 'return' => fn ( $key ) => IdentificationValidationControllerTestDouble::$posted[ $key ] ?? '' ) );
 		WP_Mock::userFunction( 'esc_html__', array( 'return' => fn ( $text ) => $text ) );
+		WP_Mock::userFunction( 'absint', array( 'return' => fn ( $value ) => abs( (int) $value ) ) );
 
 		IdentificationValidationControllerTestDouble::$posted = array();
 	}
@@ -76,9 +77,35 @@ it(
 
 		$controller = new IdentificationValidationControllerTestDouble( true );
 
-		$result = $controller->validate( IdentificationValidationControllerTestDouble::result() );
+		$result = $controller->validate( IdentificationValidationControllerTestDouble::result( IdentificationValidationControllerTestDouble::pages( 2 ) ) );
 
 		expect( $result['is_valid'] )->toBeTrue();
+	}
+);
+
+it(
+	'requires identification when the posted target page exceeds the last page',
+	function () {
+		IdentificationValidationControllerTestDouble::$posted['gform_target_page_number_1'] = '99';
+
+		$controller = new IdentificationValidationControllerTestDouble( true );
+
+		$result = $controller->validate( IdentificationValidationControllerTestDouble::result( IdentificationValidationControllerTestDouble::pages( 2 ) ) );
+
+		expect( $result['is_valid'] )->toBeFalse();
+	}
+);
+
+it(
+	'requires identification when a target page is posted on a single-page form',
+	function () {
+		IdentificationValidationControllerTestDouble::$posted['gform_target_page_number_1'] = '2';
+
+		$controller = new IdentificationValidationControllerTestDouble( true );
+
+		$result = $controller->validate( IdentificationValidationControllerTestDouble::result() );
+
+		expect( $result['is_valid'] )->toBeFalse();
 	}
 );
 
@@ -137,6 +164,20 @@ class IdentificationValidationControllerTestDouble extends IdentificationValidat
 			'is_valid' => true,
 			'form'     => array_merge( array( 'id' => 1 ), $form ),
 		);
+	}
+
+	/**
+	 * Form fields of a form with the given number of pages.
+	 */
+	public static function pages( int $pages ): array
+	{
+		$fields = array();
+
+		for ( $i = 1; $i < $pages; $i++ ) {
+			$fields[] = (object) array( 'type' => 'page' );
+		}
+
+		return array( 'fields' => $fields );
 	}
 
 	protected function is_form_zgw( array $form ): bool
