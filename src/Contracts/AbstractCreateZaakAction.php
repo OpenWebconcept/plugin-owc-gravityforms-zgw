@@ -97,6 +97,11 @@ abstract class AbstractCreateZaakAction
 		'postcode'              => 'string',
 	);
 
+	/**
+	 * Maximum length of a "zaak" omschrijving according to the ZGW standard.
+	 */
+	private const ZAAK_OMSCHRIJVING_MAX_LENGTH = 80;
+
 	protected array $entry;
 	protected array $form;
 	protected string $supplier_name;
@@ -143,7 +148,12 @@ abstract class AbstractCreateZaakAction
 			$args['productenOfDiensten'] = array( $product );
 		}
 
-		return $this->map_required_zaak_creation_args( $args );
+		$args = $this->map_required_zaak_creation_args( $args );
+
+		// The ZGW API rejects a "zaak" with an "omschrijving" longer than 80 characters.
+		$args['omschrijving'] = mb_substr( trim( (string) $args['omschrijving'] ), 0, self::ZAAK_OMSCHRIJVING_MAX_LENGTH );
+
+		return $args;
 	}
 
 	/**

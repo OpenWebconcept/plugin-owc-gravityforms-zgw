@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+-   Fix: truncate the zaak omschrijving to 80 characters
+
 ## [v1.19.1] - 2026-11-17
 
 -   Fix: make zaak uploads more reliable and fail on missing documents
