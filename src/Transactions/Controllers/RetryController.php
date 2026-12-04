@@ -55,6 +55,11 @@ class RetryController
 			return wp_send_json_error( array( 'message' => __( 'Ongeldige inzending of formulier.', 'owc-gravityforms-zgw' ) ) );
 		}
 
+		// A retry deletes the zaak of the transaction afterwards, which must only happen for failed transactions.
+		if ( ! $this->is_retryable_transaction( (int) $transaction_post_id, $entry_id ) ) {
+			return wp_send_json_error( array( 'message' => __( 'Alleen mislukte transacties kunnen opnieuw worden uitgevoerd.', 'owc-gravityforms-zgw' ) ) );
+		}
+
 		$original_zaak_uuid      = (string) ( get_post_meta( $transaction_post_id, 'transaction_zaak_uuid', true ) ?: '' );
 		$original_zaak_reference = (string) ( get_post_meta( $transaction_post_id, 'transaction_zaak_id', true ) ?: '' );
 
@@ -85,6 +90,25 @@ class RetryController
 				'columns' => $this->get_updated_columns( (int) $transaction_post_id ),
 			)
 		);
+	}
+
+	/**
+	 * Only failed transactions of the given entry can be retried. Retrying a successful or pending
+	 * transaction would delete its (live) zaak after creating a new one.
+	 *
+	 * @since NEXT
+	 */
+	protected function is_retryable_transaction( int $transaction_post_id, int $entry_id ): bool
+	{
+		if ( 1 > $transaction_post_id || TransactionController::POST_TYPE !== get_post_type( $transaction_post_id ) ) {
+			return false;
+		}
+
+		if ( (int) get_post_meta( $transaction_post_id, 'transaction_entry_id', true ) !== $entry_id ) {
+			return false;
+		}
+
+		return 'transaction_failed' === get_post_status( $transaction_post_id );
 	}
 
 	/**

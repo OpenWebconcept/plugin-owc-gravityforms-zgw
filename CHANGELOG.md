@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+-   Fix: only allow retrying failed transactions, a retry no longer deletes the zaak of a successful transaction
+-   Fix: require a BSN or KVK when a submission posts a target page beyond the last page
+-   Fix: ignore files in a submission that were not uploaded with it
+
 ## [v1.19.2] - 2026-12-04
 
 -   Fix: truncate the zaak omschrijving to 80 characters

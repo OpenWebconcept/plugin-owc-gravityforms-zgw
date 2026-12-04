@@ -26,6 +26,7 @@ use OWCGravityFormsZGW\GravityForms\Controllers\IdentificationValidationControll
 use OWCGravityFormsZGW\GravityForms\Controllers\NotificationController;
 use OWCGravityFormsZGW\GravityForms\Controllers\PaymentController;
 use OWCGravityFormsZGW\GravityForms\Controllers\ProductChoicesController;
+use OWCGravityFormsZGW\GravityForms\Controllers\UploadOwnershipController;
 use OWCGravityFormsZGW\GravityForms\Controllers\ZaakMergeTagsController;
 use OWCGravityFormsZGW\GravityForms\FieldGroups;
 use OWCGravityFormsZGW\GravityForms\FieldSettings;
@@ -78,6 +79,9 @@ class GravityFormsServiceProvider extends ServiceProvider
 		$identification_validation = new IdentificationValidationController();
 		add_filter( 'gform_validation', $identification_validation->validate( ... ), 10, 1 );
 		add_filter( 'gform_validation_message', $identification_validation->validation_message( ... ), 10, 2 );
+
+		// Submission hooks.
+		add_filter( 'gform_submission_files_pre_save_field_value', ( new UploadOwnershipController() )->filter_submission_files( ... ), 10, 4 );
 
 		// After submission hooks.
 		add_action( 'gform_after_submission', ( new TransactionController() )->capture_identification_for_pending_payment( ... ), 10, 2 );

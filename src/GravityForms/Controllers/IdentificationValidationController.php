@@ -102,11 +102,46 @@ class IdentificationValidationController
 
 	/**
 	 * Multi-page forms are validated on every page change, only the final submission (target page 0) requires identification.
+	 *
+	 * The posted target page is not trusted as is: Gravity Forms submits the form when it exceeds the last page,
+	 * for example when an out-of-range page number is posted or when all following pages are hidden.
 	 */
 	protected function is_final_submission( array $form ): bool
 	{
-		$target_page = rgpost( sprintf( 'gform_target_page_number_%d', (int) ( $form['id'] ?? 0 ) ) );
+		return 0 === $this->get_target_page( $form );
+	}
 
-		return '' === (string) $target_page || 0 === (int) $target_page;
+	/**
+	 * Resolves the target page the same way Gravity Forms does when processing the submission.
+	 *
+	 * @since NEXT
+	 */
+	protected function get_target_page( array $form ): int
+	{
+		if ( class_exists( 'GFFormDisplay' ) && method_exists( 'GFFormDisplay', 'get_target_page' ) && method_exists( 'GFFormDisplay', 'get_source_page' ) ) {
+			$field_values = class_exists( 'GFForms' ) ? \GFForms::post( 'gform_field_values' ) : array();
+
+			return (int) \GFFormDisplay::get_target_page( $form, \GFFormDisplay::get_source_page( (int) ( $form['id'] ?? 0 ) ), $field_values );
+		}
+
+		$target_page = rgpost( sprintf( 'gform_target_page_number_%d', (int) ( $form['id'] ?? 0 ) ) );
+		$target_page = is_numeric( $target_page ) ? absint( $target_page ) : 1;
+
+		return $target_page > $this->get_max_page_number( $form ) ? 0 : $target_page;
+	}
+
+	/**
+	 * Mirrors GFFormDisplay::get_max_page_number(), used when Gravity Forms is not loaded.
+	 *
+	 * @since NEXT
+	 */
+	protected function get_max_page_number( array $form ): int
+	{
+		$page_fields = array_filter(
+			(array) ( $form['fields'] ?? array() ),
+			fn( $field ) => 'page' === ( is_object( $field ) ? ( $field->type ?? '' ) : ( $field['type'] ?? '' ) )
+		);
+
+		return 0 === count( $page_fields ) ? 0 : count( $page_fields ) + 1;
 	}
 }
