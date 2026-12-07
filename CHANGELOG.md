@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+-   Added: make the log directory configurable to keep log files outside the webroot
 -   Fix: only allow retrying failed transactions, a retry no longer deletes the zaak of a successful transaction
 -   Fix: require a BSN or KVK when a submission posts a target page beyond the last page
 -   Fix: ignore files in a submission that were not uploaded with it
