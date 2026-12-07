@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Exception;
 use OWCGravityFormsZGW\Settings\Settings;
 use OWCGravityFormsZGW\Vendor_Prefixed\DI\Container;
 
@@ -58,13 +59,45 @@ return array(
 	'message.logger.active'      => function ( Container $container ) {
 		return (bool) $container->make( 'zgw.addon.settings', array( 'owc-gf-zgw-add-on-logging-enabled' ) );
 	},
-	'message.logger.path'        => sprintf( '%s/owc-zgw-log.json', dirname( ABSPATH ) ),
+	/**
+	 * The default dirname(ABSPATH) resolves to the public webroot when WordPress
+	 * is installed in a subdirectory (e.g. Bedrock), so allow overriding it.
+	 * Resolves to null when the directory is invalid, in which case file logging is skipped.
+	 *
+	 * @since NEXT
+	 */
+	'message.logger.directory'   => function ( Container $container ) {
+		$directory = defined( 'OWC_GRAVITYFORMS_ZGW_LOG_DIR' ) ? OWC_GRAVITYFORMS_ZGW_LOG_DIR : dirname( ABSPATH );
+		$directory = apply_filters( 'owcgfzgw::logger/log_directory', $directory );
+
+		if ( ! is_string( $directory ) || '' === $directory || ! is_dir( $directory ) || ! wp_is_writable( $directory ) ) {
+			if ( $container->get( 'message.logger.active' ) ) {
+				do_action(
+					'owcgfzgw::exception/intercept',
+					new Exception( sprintf( 'Log directory "%s" does not exist or is not writable, file logging is disabled.', is_string( $directory ) ? $directory : gettype( $directory ) ), 300 ),
+					'warning'
+				);
+			}
+
+			return null;
+		}
+
+		return untrailingslashit( $directory );
+	},
 	'message.logger'             => function ( Container $container ) {
-		$logger   = new OWCGravityFormsZGW\Vendor_Prefixed\Monolog\Logger( 'owc_zgw_log' );
+		$logger    = new OWCGravityFormsZGW\Vendor_Prefixed\Monolog\Logger( 'owc_zgw_log' );
+		$directory = $container->get( 'message.logger.directory' );
+
+		if ( null === $directory ) {
+			$logger->pushHandler( new OWCGravityFormsZGW\Vendor_Prefixed\Monolog\Handler\NullHandler() );
+
+			return $logger;
+		}
+
 		$maxFiles = apply_filters( 'owcgfzgw::logger/rotating_filer_handler_max_files', OWC_GRAVITYFORMS_ZGW_LOGGER_DEFAULT_MAX_FILES );
 
 		$handler = ( new OWCGravityFormsZGW\Vendor_Prefixed\Monolog\Handler\RotatingFileHandler(
-			filename: $container->get( 'message.logger.path' ),
+			filename: sprintf( '%s/owc-zgw-log.json', $directory ),
 			maxFiles: is_int( $maxFiles ) && 0 < $maxFiles ? $maxFiles : OWC_GRAVITYFORMS_ZGW_LOGGER_DEFAULT_MAX_FILES,
 			level: OWCGravityFormsZGW\Vendor_Prefixed\Monolog\Level::Debug
 		) )->setFormatter( new OWCGravityFormsZGW\Vendor_Prefixed\Monolog\Formatter\JsonFormatter() );
