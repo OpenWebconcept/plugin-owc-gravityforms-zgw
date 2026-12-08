@@ -6,6 +6,8 @@
 -   Fix: only allow retrying failed transactions, a retry no longer deletes the zaak of a successful transaction
 -   Fix: require a BSN or KVK when a submission posts a target page beyond the last page
 -   Fix: ignore files in a submission that were not uploaded with it
+-   Fix: only sync zaaktypen on the form settings page for users who can edit forms
+-   Fix: take the initiator vestigingsnummer from the session or KVK API instead of the posted value
 
 ## [v1.19.2] - 2026-12-04
 
