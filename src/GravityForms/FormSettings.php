@@ -38,9 +38,15 @@ class FormSettings
 	 * Updating the DB here means GF reads the corrected zaaktype URL when it renders the page.
 	 *
 	 * @since 1.10.0
+	 * @since NEXT Only runs for users who can edit forms, and not on AJAX requests.
 	 */
 	public function sync_zaaktypen_on_settings_page(): void
 	{
+		// admin_init also fires for anonymous requests to admin-ajax.php and admin-post.php.
+		if ( wp_doing_ajax() || ! current_user_can( 'gravityforms_edit_forms' ) ) {
+			return;
+		}
+
 		if ( 'gf_edit_forms' !== ( $_GET['page'] ?? '' ) ) {
 			return;
 		}
