@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Exception;
 use OWCGravityFormsZGW\Settings\Settings;
 use OWCGravityFormsZGW\Vendor_Prefixed\DI\Container;
 
@@ -74,7 +73,7 @@ return array(
 			if ( $container->get( 'message.logger.active' ) ) {
 				do_action(
 					'owcgfzgw::exception/intercept',
-					new Exception( sprintf( 'Log directory "%s" does not exist or is not writable, file logging is disabled.', is_string( $directory ) ? $directory : gettype( $directory ) ), 300 ),
+					new \Exception( sprintf( 'Log directory "%s" does not exist or is not writable, file logging is disabled.', is_string( $directory ) ? $directory : gettype( $directory ) ), 300 ),
 					'warning'
 				);
 			}
