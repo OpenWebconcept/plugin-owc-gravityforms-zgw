@@ -43,4 +43,31 @@ class eHerkenning
 
 		return \OWC\IdpUserData\eHerkenningSession::getUserData()->getKvk();
 	}
+
+	/**
+	 * Not every identity provider supplies the "vestigingsnummer" (it is not part of
+	 * the eHerkenningUserDataInterface), so an empty string is returned when it is missing.
+	 *
+	 * @since NEXT
+	 */
+	public function vestigingsnummer(): string
+	{
+		if ( ! class_exists( '\OWC\IdpUserData\eHerkenningSession' ) ) {
+			return '';
+		}
+
+		if ( ! \OWC\IdpUserData\eHerkenningSession::isLoggedIn() ) {
+			return '';
+		}
+
+		$user_data = \OWC\IdpUserData\eHerkenningSession::getUserData();
+
+		if ( ! is_object( $user_data ) || ! method_exists( $user_data, 'getVestigingsNummer' ) ) {
+			return '';
+		}
+
+		$vestigingsnummer = $user_data->getVestigingsNummer();
+
+		return is_string( $vestigingsnummer ) ? $vestigingsnummer : '';
+	}
 }

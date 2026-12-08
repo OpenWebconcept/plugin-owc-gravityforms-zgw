@@ -600,41 +600,16 @@ abstract class AbstractCreateZaakAction
 	}
 
 	/**
-	 * Checks if any form field is mapped to the KVK branch number and returns its value.
+	 * Returns the KVK branch number ("vestigingsnummer") determined at submission time and stored on the
+	 * transaction. The posted value of the mapped field is not used, as it can be altered by the submitter.
 	 *
+	 * @see \OWCGravityFormsZGW\Services\VestigingsnummerService::resolve()
 	 * @since 1.3.0
+	 * @since NEXT Uses the "vestigingsnummer" stored on the transaction instead of the posted value.
 	 */
 	protected function possible_branch_number_kvk(): string
 	{
-		return $this->get_value_of_mapped_field( 'linkedFieldValueKvKBranchNumber' );
-	}
-
-	/**
-	 * Checks if any form field is mapped to the given ZGW property and returns its value.
-	 *
-	 * A field is considered "mapped" when the given property is set to '1' on the field.
-	 *
-	 * @since 1.8.0
-	 */
-	private function get_value_of_mapped_field( string $property ): string
-	{
-		if ( ! isset( $this->form['fields'] ) || ! is_array( $this->form['fields'] ) ) {
-			return '';
-		}
-
-		foreach ( $this->form['fields'] as $field ) {
-			if ( ! isset( $field->$property ) || '1' !== $field->$property ) {
-				continue;
-			}
-
-			$field_value = rgar( $this->entry, (string) $field->id );
-
-			if ( is_string( $field_value ) && '' !== $field_value ) {
-				return $field_value;
-			}
-		}
-
-		return '';
+		return (string) $this->get_identification_from_transaction( meta_field: 'transaction_user_vestigingsnummer' );
 	}
 
 	public function create_zaak_properties( Zaak $zaak ): void
