@@ -274,16 +274,16 @@
         },
         {
             "name": "owc/zgw-api",
-            "version": "2.6.2",
+            "version": "2.6.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/OpenWebconcept/owc-zgw-api.git",
-                "reference": "7c87b69d99fc966b7320235672df5e4c61f18c4d"
+                "reference": "06f16c53d168f18d300afa90a08ab7e345a1f543"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/OpenWebconcept/owc-zgw-api/zipball/7c87b69d99fc966b7320235672df5e4c61f18c4d",
-                "reference": "7c87b69d99fc966b7320235672df5e4c61f18c4d",
+                "url": "https://api.github.com/repos/OpenWebconcept/owc-zgw-api/zipball/06f16c53d168f18d300afa90a08ab7e345a1f543",
+                "reference": "06f16c53d168f18d300afa90a08ab7e345a1f543",
                 "shasum": ""
             },
             "require": {
@@ -348,10 +348,10 @@
             ],
             "description": "PHP implementation of the ZGW API, with an optional WordPress integration.",
             "support": {
-                "source": "https://github.com/OpenWebconcept/owc-zgw-api/tree/2.6.2",
+                "source": "https://github.com/OpenWebconcept/owc-zgw-api/tree/2.6.3",
                 "issues": "https://github.com/OpenWebconcept/owc-zgw-api/issues"
             },
-            "time": "2026-08-19T10:55:19+00:00"
+            "time": "2026-12-08T18:23:49+00:00"
         },
         {
             "name": "php-di/invoker",
@@ -7056,5 +7056,5 @@
         "php": ">=8.1"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
