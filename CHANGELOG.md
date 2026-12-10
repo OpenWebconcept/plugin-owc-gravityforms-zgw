@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [v1.20.0] - 2026-12-10
 
 -   Added: make the log directory configurable to keep log files outside the webroot
 -   Fix: only allow retrying failed transactions, a retry no longer deletes the zaak of a successful transaction

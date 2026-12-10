@@ -96,7 +96,7 @@ class RetryController
 	 * Only failed transactions of the given entry can be retried. Retrying a successful or pending
 	 * transaction would delete its (live) zaak after creating a new one.
 	 *
-	 * @since NEXT
+	 * @since 1.20.0
 	 */
 	protected function is_retryable_transaction( int $transaction_post_id, int $entry_id ): bool
 	{

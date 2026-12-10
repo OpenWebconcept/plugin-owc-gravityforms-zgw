@@ -48,7 +48,7 @@ class eHerkenning
 	 * Not every identity provider supplies the "vestigingsnummer" (it is not part of
 	 * the eHerkenningUserDataInterface), so an empty string is returned when it is missing.
 	 *
-	 * @since NEXT
+	 * @since 1.20.0
 	 */
 	public function vestigingsnummer(): string
 	{

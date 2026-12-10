@@ -7,7 +7,7 @@ declare(strict_types=1);
  *
  * @package OWC_GravityForms_ZGW
  * @author  Yard | Digital Agency
- * @since   NEXT
+ * @since   1.20.0
  */
 
 namespace OWCGravityFormsZGW\GravityForms\Controllers;
@@ -33,7 +33,7 @@ use OWCGravityFormsZGW\GravityForms\FormUtils;
  *
  * Only files uploaded during this submission and files that already belong to the entry being saved are kept.
  *
- * @since NEXT
+ * @since 1.20.0
  */
 class UploadOwnershipController
 {
