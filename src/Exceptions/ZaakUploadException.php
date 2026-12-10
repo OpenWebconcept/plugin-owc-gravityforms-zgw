@@ -24,13 +24,13 @@ use Throwable;
 /**
  * Exception thrown when a Zaak upload process fails.
  *
- * @since   1.0.0
+ * @since 1.0.0
  */
 class ZaakUploadException extends ZaakException
 {
 	/**
 	 * @since 1.0.0
-	 * @since NEXT Added the $previous parameter.
+	 * @since 1.20.0 Added the $previous parameter.
 	 */
 	public function __construct( string $message = 'Failed to process Zaak uploads.', int $statusCode = 400, ?Throwable $previous = null )
 	{

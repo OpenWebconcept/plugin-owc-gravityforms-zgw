@@ -38,7 +38,7 @@ class FormSettings
 	 * Updating the DB here means GF reads the corrected zaaktype URL when it renders the page.
 	 *
 	 * @since 1.10.0
-	 * @since NEXT Only runs for users who can edit forms, and not on AJAX requests.
+	 * @since 1.20.0 Only runs for users who can edit forms, and not on AJAX requests.
 	 */
 	public function sync_zaaktypen_on_settings_page(): void
 	{

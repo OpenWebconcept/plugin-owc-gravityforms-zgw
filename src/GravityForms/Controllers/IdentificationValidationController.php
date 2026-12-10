@@ -114,7 +114,7 @@ class IdentificationValidationController
 	/**
 	 * Resolves the target page the same way Gravity Forms does when processing the submission.
 	 *
-	 * @since NEXT
+	 * @since 1.20.0
 	 */
 	protected function get_target_page( array $form ): int
 	{
@@ -133,7 +133,7 @@ class IdentificationValidationController
 	/**
 	 * Mirrors GFFormDisplay::get_max_page_number(), used when Gravity Forms is not loaded.
 	 *
-	 * @since NEXT
+	 * @since 1.20.0
 	 */
 	protected function get_max_page_number( array $form ): int
 	{

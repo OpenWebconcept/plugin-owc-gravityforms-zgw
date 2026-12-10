@@ -7,7 +7,7 @@ declare(strict_types=1);
  *
  * @package OWC_GravityForms_ZGW
  * @author  Yard | Digital Agency
- * @since   NEXT
+ * @since   1.20.0
  */
 
 namespace OWCGravityFormsZGW\Services;
@@ -31,7 +31,7 @@ use OWCGravityFormsZGW\GravityForms\FormUtils;
  * submitter, so it is never trusted on its own. Must be called while the eHerkenning
  * session of the submitter is still active, i.e. at submission time.
  *
- * @since NEXT
+ * @since 1.20.0
  */
 class VestigingsnummerService
 {
@@ -76,9 +76,6 @@ class VestigingsnummerService
 		return $vestigingsnummer;
 	}
 
-	/**
-	 * @since NEXT
-	 */
 	private static function get_mapped_field( array $form ): ?object
 	{
 		foreach ( (array) ( $form['fields'] ?? array() ) as $field ) {
@@ -92,8 +89,6 @@ class VestigingsnummerService
 
 	/**
 	 * Retrieves the value the KVK prefill plugin puts in the given field, based on the KVK of the session.
-	 *
-	 * @since NEXT
 	 */
 	private static function get_from_kvk_prefill( array $form, object $field ): string
 	{

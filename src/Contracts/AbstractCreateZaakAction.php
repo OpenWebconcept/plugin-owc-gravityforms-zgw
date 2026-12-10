@@ -605,7 +605,7 @@ abstract class AbstractCreateZaakAction
 	 *
 	 * @see \OWCGravityFormsZGW\Services\VestigingsnummerService::resolve()
 	 * @since 1.3.0
-	 * @since NEXT Uses the "vestigingsnummer" stored on the transaction instead of the posted value.
+	 * @since 1.20.0 Uses the "vestigingsnummer" stored on the transaction instead of the posted value.
 	 */
 	protected function possible_branch_number_kvk(): string
 	{

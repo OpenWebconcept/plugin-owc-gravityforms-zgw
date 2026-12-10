@@ -63,7 +63,7 @@ return array(
 	 * is installed in a subdirectory (e.g. Bedrock), so allow overriding it.
 	 * Resolves to null when the directory is invalid, in which case file logging is skipped.
 	 *
-	 * @since NEXT
+	 * @since 1.20.0
 	 */
 	'message.logger.directory'   => function ( Container $container ) {
 		$directory = defined( 'OWC_GRAVITYFORMS_ZGW_LOG_DIR' ) ? OWC_GRAVITYFORMS_ZGW_LOG_DIR : dirname( ABSPATH );

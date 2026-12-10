@@ -94,7 +94,7 @@ class TransactionController
 	 * here, while the session is still active, ensures add_metadata() can fall back to it.
 	 *
 	 * @since 1.11.1
-	 * @since NEXT Also captures the "vestigingsnummer".
+	 * @since 1.20.0 Also captures the "vestigingsnummer".
 	 */
 	public function capture_identification_for_pending_payment( array $entry, array $form ): void
 	{
@@ -157,7 +157,7 @@ class TransactionController
 	 * Prefers the value captured at submission for entries with a pending payment, as the payment
 	 * completion webhook runs without the eHerkenning session of the submitter.
 	 *
-	 * @since NEXT
+	 * @since 1.20.0
 	 */
 	private static function get_encrypted_vestigingsnummer( array $entry, array $form ): ?string
 	{
