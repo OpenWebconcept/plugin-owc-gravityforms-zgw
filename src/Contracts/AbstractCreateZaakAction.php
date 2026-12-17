@@ -182,7 +182,7 @@ abstract class AbstractCreateZaakAction
 				}
 			}
 
-			$args[ $field->mappedFieldValueZGW ] = $this->translate_merge_tags( $this->entry, $this->form, $field_value );
+			$args[ $field->mappedFieldValueZGW ] = $this->field_supports_merge_tags( $field ) ? $this->translate_merge_tags( $this->entry, $this->form, $field_value ) : $field_value;
 		}
 
 		return $args;

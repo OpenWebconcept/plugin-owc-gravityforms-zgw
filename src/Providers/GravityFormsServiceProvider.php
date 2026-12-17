@@ -22,6 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 use GFAddOn;
 use GFForms;
 use OWCGravityFormsZGW\Controllers\ActionSchedulerController;
+use OWCGravityFormsZGW\GravityForms\Controllers\EntryMergeTagsController;
 use OWCGravityFormsZGW\GravityForms\Controllers\IdentificationValidationController;
 use OWCGravityFormsZGW\GravityForms\Controllers\NotificationController;
 use OWCGravityFormsZGW\GravityForms\Controllers\PaymentController;
@@ -82,6 +83,7 @@ class GravityFormsServiceProvider extends ServiceProvider
 
 		// Submission hooks.
 		add_filter( 'gform_submission_files_pre_save_field_value', ( new UploadOwnershipController() )->filter_submission_files( ... ), 10, 4 );
+		add_filter( 'gform_entry_post_save', ( new EntryMergeTagsController() )->translate_entry_merge_tags( ... ), 10, 2 );
 
 		// After submission hooks.
 		add_action( 'gform_after_submission', ( new TransactionController() )->capture_identification_for_pending_payment( ... ), 10, 2 );

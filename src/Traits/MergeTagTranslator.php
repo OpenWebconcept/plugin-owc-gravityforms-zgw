@@ -34,14 +34,14 @@ trait MergeTagTranslator
 {
 	/**
 	 * Translates merge tags in the given string based on the provided entry object.
-	 * Merge tags are in the format [field_id].
+	 * Merge tags are in the format [field_id] or [field_id.input_id], other text between brackets is left untouched.
 	 *
 	 * @since 1.0.0
 	 */
 	public function translate_merge_tags( array $entry, array $form, string $value ): string
 	{
 		return preg_replace_callback(
-			'/\[[^\]]+\]/',
+			'/\[\d+(?:\.\d+)?\]/',
 			function ( $matches ) use ( $entry, $form ) {
 				$field_id    = trim( $matches[0], '[]' );
 				$field_value = $this->resolve_field_value( $form, $field_id, $entry );
@@ -56,6 +56,17 @@ trait MergeTagTranslator
 			},
 			$value
 		);
+	}
+
+	/**
+	 * Whether the value of a field may contain merge tags. Fields whose stored value is not plain text,
+	 * e.g. a JSON encoded list, are excluded because their brackets would be mistaken for merge tags.
+	 *
+	 * @since NEXT
+	 */
+	protected function field_supports_merge_tags( object $field ): bool
+	{
+		return ! in_array( $field->type ?? '', array( 'fileupload', 'multiselect', 'list', 'checkbox' ), true );
 	}
 
 	/**
@@ -118,7 +129,7 @@ trait MergeTagTranslator
 	 *
 	 * @since 1.0.0
 	 */
-	protected function implode_with_onjunction( array $items, string $conjunction = 'en' ): ?string
+	protected function implode_with_conjunction( array $items, string $conjunction = 'en' ): ?string
 	{
 		$items = array_filter( $items, fn ( $item ) => trim( $item ) !== '' );
 

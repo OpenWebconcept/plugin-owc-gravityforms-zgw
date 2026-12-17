@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+-   Fix: save the translated merge tags of fields mapped to the zaak on the submission
+-   Fix: only translate merge tags that reference a field ID, text such as [spoed] is kept
+-   Fix: no longer translate merge tags in checkbox, multiselect, list and upload fields
+-   Fix: merge tags referencing a checkbox or multiselect field no longer cause a fatal error
+
 ## [v1.20.0] - 2026-12-10
 
 -   Added: make the log directory configurable to keep log files outside the webroot
