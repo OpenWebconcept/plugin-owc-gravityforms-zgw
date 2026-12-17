@@ -7,7 +7,7 @@ declare(strict_types=1);
  *
  * @package OWC_GravityForms_ZGW
  * @author  Yard | Digital Agency
- * @since   NEXT
+ * @since   1.20.1
  */
 
 namespace OWCGravityFormsZGW\GravityForms\Controllers;
@@ -28,7 +28,7 @@ use OWCGravityFormsZGW\Traits\MergeTagTranslator;
  *
  * The "zaak" is created with the translated values, without this the entry would still contain the raw merge tags.
  *
- * @since NEXT
+ * @since 1.20.1
  */
 class EntryMergeTagsController
 {

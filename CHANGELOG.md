@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [v1.20.1] - 2026-12-17
 
 -   Fix: save the translated merge tags of fields mapped to the zaak on the submission
 -   Fix: only translate merge tags that reference a field ID, text such as [spoed] is kept

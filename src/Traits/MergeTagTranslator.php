@@ -62,7 +62,7 @@ trait MergeTagTranslator
 	 * Whether the value of a field may contain merge tags. Fields whose stored value is not plain text,
 	 * e.g. a JSON encoded list, are excluded because their brackets would be mistaken for merge tags.
 	 *
-	 * @since NEXT
+	 * @since 1.20.1
 	 */
 	protected function field_supports_merge_tags( object $field ): bool
 	{
