@@ -380,16 +380,11 @@ abstract class AbstractCreateZaakAction
 	 * Retrieve BSN from the current user or from the overwrite form setting.
 	 *
 	 * @since 1.2.0
+	 * @since NEXT The overwrite form setting is only a fallback, the transaction holds the DigiD BSN of a submitter who logged in.
 	 */
 	private function get_bsn_for_zaak_rol(): ?string
 	{
-		$bsn_overwrite = FormUtils::overwrite_bsn_form_setting( $this->form );
-
-		if ( is_string( $bsn_overwrite ) && '' !== $bsn_overwrite ) {
-			return $bsn_overwrite;
-		}
-
-		return $this->get_identification_from_transaction( meta_field: 'transaction_user_bsn' );
+		return $this->get_identification_from_transaction( meta_field: 'transaction_user_bsn' ) ?? FormUtils::overwrite_bsn_form_setting( $this->form );
 	}
 
 	/**

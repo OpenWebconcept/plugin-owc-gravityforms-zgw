@@ -20,8 +20,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 use Exception;
-use OWCGravityFormsZGW\Auth\DigiD;
 use OWCGravityFormsZGW\Auth\eHerkenning;
+use OWCGravityFormsZGW\Auth\SubmitterBSN;
 use OWCGravityFormsZGW\ContainerResolver;
 use OWCGravityFormsZGW\GravityForms\FormUtils;
 use OWCGravityFormsZGW\Services\EncryptionService;
@@ -107,7 +107,7 @@ class TransactionController
 		}
 
 		try {
-			$bsn = FormUtils::overwrite_bsn_form_setting( $form ) ?: DigiD::make()->bsn();
+			$bsn = SubmitterBSN::make()->from_digid( $form, $entry ) ?: FormUtils::overwrite_bsn_form_setting( $form );
 			$kvk = FormUtils::overwrite_kvk_form_setting( $form ) ?: eHerkenning::make()->kvk();
 
 			if ( $bsn ) {
@@ -137,11 +137,10 @@ class TransactionController
 		);
 
 		try {
-			$bsn = FormUtils::overwrite_bsn_form_setting( $form ) ?: DigiD::make()->bsn();
 			$kvk = FormUtils::overwrite_kvk_form_setting( $form ) ?: eHerkenning::make()->kvk();
 
 			$sensitive = array(
-				'transaction_user_bsn'              => $bsn ? EncryptionService::encrypt( $bsn ) : self::get_pending_encrypted_identification( $entry['id'], 'owc_zgw_pending_bsn' ),
+				'transaction_user_bsn'              => self::get_encrypted_bsn( $entry, $form ),
 				'transaction_user_kvk'              => $kvk ? EncryptionService::encrypt( $kvk ) : self::get_pending_encrypted_identification( $entry['id'], 'owc_zgw_pending_kvk' ),
 				'transaction_user_vestigingsnummer' => self::get_encrypted_vestigingsnummer( $entry, $form ),
 			);
@@ -151,6 +150,31 @@ class TransactionController
 		}
 
 		return array_merge( array_filter( $standard ), array_filter( $sensitive ) );
+	}
+
+	/**
+	 * The dummy BSN of the form setting comes last: for an entry with a pending payment,
+	 * the BSN captured at submission may be the DigiD BSN of the submitter.
+	 *
+	 * @since NEXT
+	 */
+	private static function get_encrypted_bsn( array $entry, array $form ): ?string
+	{
+		$bsn = SubmitterBSN::make()->from_digid( $form, $entry );
+
+		if ( '' !== $bsn ) {
+			return EncryptionService::encrypt( $bsn );
+		}
+
+		$pending = self::get_pending_encrypted_identification( $entry['id'], 'owc_zgw_pending_bsn' );
+
+		if ( null !== $pending ) {
+			return $pending;
+		}
+
+		$dummy_bsn = FormUtils::overwrite_bsn_form_setting( $form );
+
+		return null !== $dummy_bsn ? EncryptionService::encrypt( $dummy_bsn ) : null;
 	}
 
 	/**
