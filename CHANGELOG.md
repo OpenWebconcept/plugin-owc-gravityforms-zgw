@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+-   Fix: the dummy BSN form setting no longer replaces the BSN of someone who logs in with a DigiD field on the form
+
 ## [v1.20.1] - 2026-12-17
 
 -   Fix: save the translated merge tags of fields mapped to the zaak on the submission

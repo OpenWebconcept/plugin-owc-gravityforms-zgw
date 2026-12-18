@@ -165,7 +165,7 @@ class FormSettings
 					'name'    => "{$this->prefix}-form-setting-overwrite-bsn",
 					'type'    => 'text',
 					'label'   => esc_html__( 'Dummy BSN', 'owc-gravityforms-zgw' ),
-					'tooltip' => '<h6>' . __( 'BSN vervangen door dummywaarde (BSN)', 'owc-gravityforms-zgw' ) . '</h6>' . __( 'Vul hier een 9 cijferig BSN in die gebruikt wordt bij het aanmaken van een zaak. Handig wanneer er geen BSN van de burger aanwezig of vereist is.', 'owc-gravityforms-zgw' ),
+					'tooltip' => '<h6>' . __( 'BSN vervangen door dummywaarde (BSN)', 'owc-gravityforms-zgw' ) . '</h6>' . __( 'Vul hier een 9 cijferig BSN in die gebruikt wordt bij het aanmaken van een zaak. Handig wanneer er geen BSN van de burger aanwezig of vereist is. Logt de burger in via een DigiD-veld op het formulier, dan wordt diens BSN gebruikt.', 'owc-gravityforms-zgw' ),
 				),
 				array(
 					'name'    => "{$this->prefix}-form-setting-overwrite-kvk",
