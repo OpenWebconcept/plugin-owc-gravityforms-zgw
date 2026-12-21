@@ -40,7 +40,7 @@ class TransactionController
 	/**
 	 * Entry meta that marks that the identification was captured at submission time.
 	 *
-	 * @since NEXT
+	 * @since 1.20.2
 	 */
 	const IDENTIFICATION_CAPTURED_META_KEY = 'owc_zgw_identification_captured';
 
@@ -118,7 +118,7 @@ class TransactionController
 	}
 
 	/**
-	 * @since NEXT
+	 * @since 1.20.2
 	 */
 	private static function capture_identification( array $entry, array $form ): void
 	{
@@ -174,7 +174,7 @@ class TransactionController
 	 *
 	 * Entries captured before the marker existed are recognised by their captured values.
 	 *
-	 * @since NEXT
+	 * @since 1.20.2
 	 */
 	private static function has_captured_identification( int|string $entry_id ): bool
 	{
@@ -187,7 +187,7 @@ class TransactionController
 	/**
 	 * Get the identification captured when the entry was submitted.
 	 *
-	 * @since NEXT
+	 * @since 1.20.2
 	 */
 	private static function get_captured_identification( int|string $entry_id ): array
 	{
@@ -202,7 +202,7 @@ class TransactionController
 	 * Get the identification of the current session, for an entry that is submitted
 	 * without a payment that has to be completed first.
 	 *
-	 * @since NEXT
+	 * @since 1.20.2
 	 *
 	 * @throws Exception When the identification cannot be encrypted.
 	 */

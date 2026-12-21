@@ -1,5 +1,9 @@
 # Changelog
 
+## [v1.20.2] - 2026-12-21
+
+-   Fix: use the BSN, KVK and vestigingsnummer of the submitter for zaken of forms that have to be paid first
+
 ## [v1.20.1] - 2026-12-17
 
 -   Fix: save the translated merge tags of fields mapped to the zaak on the submission
