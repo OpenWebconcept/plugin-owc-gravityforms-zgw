@@ -37,6 +37,13 @@ class TransactionController
 {
 	const POST_TYPE = 'owc_zgw_transaction';
 
+	/**
+	 * Entry meta that marks that the identification was captured at submission time.
+	 *
+	 * @since NEXT
+	 */
+	const IDENTIFICATION_CAPTURED_META_KEY = 'owc_zgw_identification_captured';
+
 	private array $statuses;
 
 	public function __construct()
@@ -91,7 +98,8 @@ class TransactionController
 	 * When payment is required upfront, transaction creation is intentionally deferred until
 	 * payment completes. The payment completion webhook runs outside the user's PHP session,
 	 * so DigiD/eHerkenning session data is unavailable at that point. Capturing the identification
-	 * here, while the session is still active, ensures add_metadata() can fall back to it.
+	 * here, while the session is still active, ensures add_metadata() uses the identification
+	 * of the submitter, and not that of whoever completes the payment.
 	 *
 	 * @since 1.11.1
 	 * @since 1.20.0 Also captures the "vestigingsnummer".
@@ -105,6 +113,18 @@ class TransactionController
 		if ( ! FormUtils::entry_is_unpaid( $entry ) ) {
 			return;
 		}
+
+		self::capture_identification( $entry, $form );
+	}
+
+	/**
+	 * @since NEXT
+	 */
+	private static function capture_identification( array $entry, array $form ): void
+	{
+		// Mark the entry first: its transaction only uses the identification captured here,
+		// also when none is found, so it never falls back to the session completing the payment.
+		gform_update_meta( $entry['id'], self::IDENTIFICATION_CAPTURED_META_KEY, '1' );
 
 		try {
 			$bsn = FormUtils::overwrite_bsn_form_setting( $form ) ?: DigiD::make()->bsn();
@@ -137,14 +157,9 @@ class TransactionController
 		);
 
 		try {
-			$bsn = FormUtils::overwrite_bsn_form_setting( $form ) ?: DigiD::make()->bsn();
-			$kvk = FormUtils::overwrite_kvk_form_setting( $form ) ?: eHerkenning::make()->kvk();
-
-			$sensitive = array(
-				'transaction_user_bsn'              => $bsn ? EncryptionService::encrypt( $bsn ) : self::get_pending_encrypted_identification( $entry['id'], 'owc_zgw_pending_bsn' ),
-				'transaction_user_kvk'              => $kvk ? EncryptionService::encrypt( $kvk ) : self::get_pending_encrypted_identification( $entry['id'], 'owc_zgw_pending_kvk' ),
-				'transaction_user_vestigingsnummer' => self::get_encrypted_vestigingsnummer( $entry, $form ),
-			);
+			$sensitive = self::has_captured_identification( $entry['id'] )
+				? self::get_captured_identification( $entry['id'] )
+				: self::get_session_identification( $entry, $form );
 		} catch ( Exception $e ) {
 			ContainerResolver::make()->get( 'logger.zgw' )->error( 'Error encrypting sensitive transaction metadata: ' . $e->getMessage() );
 			$sensitive = array();
@@ -154,22 +169,54 @@ class TransactionController
 	}
 
 	/**
-	 * Prefers the value captured at submission for entries with a pending payment, as the payment
-	 * completion webhook runs without the eHerkenning session of the submitter.
+	 * Check if the identification was captured when the entry was submitted, because the
+	 * payment had to be completed first.
 	 *
-	 * @since 1.20.0
+	 * Entries captured before the marker existed are recognised by their captured values.
+	 *
+	 * @since NEXT
 	 */
-	private static function get_encrypted_vestigingsnummer( array $entry, array $form ): ?string
+	private static function has_captured_identification( int|string $entry_id ): bool
 	{
-		$pending = self::get_pending_encrypted_identification( $entry['id'], 'owc_zgw_pending_vestigingsnummer' );
+		return '1' === gform_get_meta( $entry_id, self::IDENTIFICATION_CAPTURED_META_KEY )
+			|| null !== self::get_pending_encrypted_identification( $entry_id, 'owc_zgw_pending_bsn' )
+			|| null !== self::get_pending_encrypted_identification( $entry_id, 'owc_zgw_pending_kvk' )
+			|| null !== self::get_pending_encrypted_identification( $entry_id, 'owc_zgw_pending_vestigingsnummer' );
+	}
 
-		if ( null !== $pending ) {
-			return $pending;
-		}
+	/**
+	 * Get the identification captured when the entry was submitted.
+	 *
+	 * @since NEXT
+	 */
+	private static function get_captured_identification( int|string $entry_id ): array
+	{
+		return array(
+			'transaction_user_bsn'              => self::get_pending_encrypted_identification( $entry_id, 'owc_zgw_pending_bsn' ),
+			'transaction_user_kvk'              => self::get_pending_encrypted_identification( $entry_id, 'owc_zgw_pending_kvk' ),
+			'transaction_user_vestigingsnummer' => self::get_pending_encrypted_identification( $entry_id, 'owc_zgw_pending_vestigingsnummer' ),
+		);
+	}
 
+	/**
+	 * Get the identification of the current session, for an entry that is submitted
+	 * without a payment that has to be completed first.
+	 *
+	 * @since NEXT
+	 *
+	 * @throws Exception When the identification cannot be encrypted.
+	 */
+	private static function get_session_identification( array $entry, array $form ): array
+	{
+		$bsn              = FormUtils::overwrite_bsn_form_setting( $form ) ?: DigiD::make()->bsn();
+		$kvk              = FormUtils::overwrite_kvk_form_setting( $form ) ?: eHerkenning::make()->kvk();
 		$vestigingsnummer = VestigingsnummerService::resolve( $form, $entry );
 
-		return '' !== $vestigingsnummer ? EncryptionService::encrypt( $vestigingsnummer ) : null;
+		return array(
+			'transaction_user_bsn'              => $bsn ? EncryptionService::encrypt( $bsn ) : null,
+			'transaction_user_kvk'              => $kvk ? EncryptionService::encrypt( $kvk ) : null,
+			'transaction_user_vestigingsnummer' => '' !== $vestigingsnummer ? EncryptionService::encrypt( $vestigingsnummer ) : null,
+		);
 	}
 
 	/**
